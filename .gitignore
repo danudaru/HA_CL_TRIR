@@ -1,4 +1,8 @@
+# Исключить анализ и личные заметки
+analysis/
 .idea/
 .DS_Store
 __pycache__/
 .venv/
+HA_CL_TRIR.code-workspace
+CLAUDE.md

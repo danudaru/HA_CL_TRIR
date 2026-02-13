@@ -14,6 +14,9 @@ from homeassistant.config_entries import (
     OptionsFlow,
 )
 from homeassistant.const import CONF_PASSWORD, CONF_USERNAME
+
+# Новый ключ для выбора серверов
+CONF_SERVER_SET = "server_set"
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 
@@ -22,10 +25,13 @@ from connectlife.api import ConnectLifeApi
 
 _LOGGER = logging.getLogger(__name__)
 
+
+# Добавляем выбор сервера (default/TRIR)
 STEP_USER_DATA_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_USERNAME): str,
         vol.Required(CONF_PASSWORD): str,
+        vol.Optional(CONF_SERVER_SET, default="default"): vol.In(["default", "trir"]),
     }
 )
 
@@ -33,7 +39,10 @@ STEP_USER_DATA_SCHEMA = vol.Schema(
 async def validate_input(data: dict[str, Any]) -> dict[str, Any]:
     """Validate the user input allows us to connect."""
 
+
     test_server_url = data[CONF_TEST_SERVER_URL] if CONF_TEST_SERVER_URL in data else None
+    # server_set будет использоваться на следующем этапе
+    server_set = data.get(CONF_SERVER_SET, "default")
     api = ConnectLifeApi(data[CONF_USERNAME], data[CONF_PASSWORD], test_server_url)  # type: ignore[arg-type]
 
     if not await api.authenticate():

@@ -12,6 +12,9 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers.typing import ConfigType
 from connectlife.api import ConnectLifeApi, LifeConnectAuthError
 
+# Импорт серверных конфигов
+from .servers import SERVERS
+
 from .const import CONF_DEVELOPMENT_MODE, CONF_TEST_SERVER_URL, DOMAIN
 from .coordinator import ConnectLifeCoordinator
 from .services import async_setup_services
@@ -47,10 +50,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     hass.data.setdefault(DOMAIN, {})
     test_server_url = (
         entry.options.get(CONF_TEST_SERVER_URL)
-       if entry.options.get(CONF_DEVELOPMENT_MODE)
+        if entry.options.get(CONF_DEVELOPMENT_MODE)
         else None
     )
-    api = ConnectLifeApi(entry.data[CONF_USERNAME], entry.data[CONF_PASSWORD], test_server_url)  # type: ignore[arg-type]
+    # Получаем выбранный набор серверов из entry.data (default/trir)
+    server_set = entry.data.get("server_set", "default")
+    servers = SERVERS.get(server_set, SERVERS["default"])
+    api = ConnectLifeApi(
+        entry.data[CONF_USERNAME],
+        entry.data[CONF_PASSWORD],
+        test_server_url,
+        servers=servers
+    )  # type: ignore[arg-type]
     try:
         await api.login()
     except LifeConnectAuthError as ex:
